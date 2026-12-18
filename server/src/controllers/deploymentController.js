@@ -65,8 +65,17 @@ async function getDeploymentById(req, res) {
   res.json(deployment);
 }
 
+async function deleteDeployment(req, res) {
+  const deployment = await Deployment.findByIdAndDelete(req.params.id);
+  if (!deployment) {
+    throw new AppError("Deployment not found.", 404);
+  }
+  res.json({ message: "Deployment deleted." });
+}
+
 module.exports = {
   createDeployment,
   listDeployments,
   getDeploymentById,
+  deleteDeployment,
 };
