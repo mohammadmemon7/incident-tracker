@@ -8,7 +8,7 @@ A full-stack MERN application for DevOps and engineering teams to track monitore
 
 - **Services**: Create, list (paginated), edit, and delete monitored services with owner, environment (`development`, `staging`, `production`), and operational status (`operational`, `degraded`, `down`). Prevents deleting a service with `409 Conflict` if incidents or deployments still reference it.
 - **Incidents**: Create, list (paginated), edit, and delete incidents; filter by `status`, `severity`, and `service`; update status inline via a quick-status control (`PATCH /api/incidents/:id/status`). Mongoose hooks automatically set `resolvedAt` when `status` becomes `resolved` and clear it when reopened, while ignoring client-supplied `resolvedAt`.
-- **Deployments**: Record deployments (`version`, `environment`, `status`, `deployedBy`, `notes`) linked to a service, and view a paginated deployment history filterable by service.
+- **Deployments**: Record deployments (`version`, `environment`, `status`, `deployedBy`, `notes`) linked to a service, view a paginated deployment history filterable by service, and delete deployments.
 - **Dashboard**: Home view (`/`) displaying incident counts grouped by status and severity alongside the 5 most recent incidents and 5 most recent deployments.
 - **Validation & Error Handling**: Client-side required checks paired with Mongoose schema validation, `:id` ObjectId parameter validation (`400`), referenced-service existence checks (`404`), duplicate-key handling (`409`), and a consistent `{ success: false, message, errors? }` error response shape.
 
@@ -145,36 +145,29 @@ The Jest + Supertest suite uses `mongodb-memory-server`, so tests run against an
 
 ## AI Development Experience
 
-I built this project in small, reviewable steps. I used Claude to plan the architecture and write step-by-step prompts, and I ran those prompts in AI coding tools inside VS Code: **Code0** (required for this assessment) and **Antigravity**. **Cursor** was used for README writing and a repository secret-leak audit. For every step I read the generated code and verified behavior myself before committing.
+I built this project in small, reviewable steps. I used Claude to plan the architecture and write step-by-step prompts, and I ran those prompts in AI coding tools inside VS Code: **Code0** (required for this assessment) and **Antigravity**. I verified each step by running the test suite and manually testing the UI and API before committing, and I am continuing to study the generated code in detail.
 
-### Code0 usage (4 tasks)
+### Code0 usage (3 tasks)
 
 **1. Project scaffold**
 - **What I asked Code0:** Create the Express/Mongoose server structure (config, models, controllers, routes, middleware, utils), a health route, env example, `.gitignore`, and a Vite React client, with no features.
 - **What I verified myself:** Approved the plan after checking the folder structure and commands, started the server with my own MongoDB URI, confirmed `GET /api/health` returns `{"status":"ok"}`, and confirmed the Vite client runs.
 - **Outcome:** A working base where `app.js` and `server.js` are separate, which later made Supertest testing possible.
 
-**2. API tests (Jest + Supertest)**
-- **What I asked Code0:** Add API tests for services, incidents and deployments, using an isolated database so my dev database is never touched. It also had to test that a title-only `PUT` does not clear `resolvedAt`, and report a real bug instead of editing the test.
-- **What I verified myself:** Ran `npm --prefix server test` myself, read the incident status tests, and checked that tests use `mongodb-memory-server` and not my real database.
-- **Outcome:** 22 passing tests. The `resolvedAt` edge case passed, so no bug was found there.
-
-**3. DELETE deployment endpoint**
+**2. DELETE deployment endpoint**
 - **What I asked Code0:** Add `DELETE /api/deployments/:id` following the existing delete pattern (ID validation, 404 when missing), with tests, including that a service can be deleted after its last deployment is removed.
 - **What I verified myself:** Reviewed each file diff before allowing it (route, controller, tests), checked the 404 and response format matched the other controllers, and re-ran the full suite myself.
-- **Outcome:** 26 passing tests. Previously a service with deployments could never be deleted.
+- **Outcome:** The suite grew from 22 to 26 passing tests. Previously a service with deployments could never be deleted.
 
-**4. Delete action on the Deployments page**
+**3. Delete action on the Deployments page**
 - **What I asked Code0:** Add a confirmed Delete button using the same pattern as Services and Incidents, with server error display and going back one page when the last row of a page is deleted. Frontend only.
 - **What I verified myself:** Checked that only the two planned frontend files changed, ran the client build, and manually created and deleted a test deployment, then checked the Dashboard.
 - **Outcome:** Deployments can now be deleted from the UI, consistent with the other pages.
 
 ### Other tools
-- **Antigravity:** Mongoose models with validation, REST controllers with the central error handler, and the React pages. I tested these manually in the browser (validation errors, duplicate service 409, status changes and filters, dashboard counts) and checked API error cases.
-- **Cursor:** README drafting and a secret-leak audit of tracked files and git history (result: no credentials committed).
+- **Antigravity:** Mongoose models with validation, REST controllers with the central error handler, the React pages, the initial Jest + Supertest API test suite (22 tests, using mongodb-memory-server so my dev database is never touched), README drafting, and a secret-leak audit of tracked files and git history (result: no credentials committed). I ran the tests myself and tested the UI manually in the browser (validation errors, duplicate service 409, status changes and filters, dashboard counts).
 
 ### What I changed or caught
-- Fixed a seeded deployment whose status did not match its notes.
 - Fixed README screenshot paths that did not render on GitHub (folder case mismatch and spaces in file names).
 
 ---
