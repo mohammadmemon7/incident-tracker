@@ -130,16 +130,16 @@ The Jest + Supertest suite uses `mongodb-memory-server`, so tests run against an
 ## Screenshots
 
 ### Dashboard
-![Dashboard](docs/screenshots/Screenshot%202026-12-18%20105854.png)
+![Dashboard](docs/images/dashboard.png)
 
 ### Incidents
-![Incidents](docs/screenshots/Screenshot%202026-12-18%20105906.png)
+![Incidents](docs/images/incidents.png)
 
 ### Services
-![Services](docs/screenshots/Screenshot%202026-12-18%20105913.png)
+![Services](docs/images/services.png)
 
 ### Deployments
-![Deployments](docs/screenshots/Screenshot%202026-12-18%20105922.png)
+![Deployments](docs/images/deployments.png)
 
 ---
 
