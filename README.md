@@ -145,7 +145,37 @@ The Jest + Supertest suite uses `mongodb-memory-server`, so tests run against an
 
 ## AI Development Experience
 
-TODO: to be filled by the author
+I built this project in small, reviewable steps. I used Claude to plan the architecture and write step-by-step prompts, and I ran those prompts in AI coding tools inside VS Code: **Code0** (required for this assessment) and **Antigravity**. **Cursor** was used for README writing and a repository secret-leak audit. For every step I read the generated code and verified behavior myself before committing.
+
+### Code0 usage (4 tasks)
+
+**1. Project scaffold**
+- **What I asked Code0:** Create the Express/Mongoose server structure (config, models, controllers, routes, middleware, utils), a health route, env example, `.gitignore`, and a Vite React client, with no features.
+- **What I verified myself:** Approved the plan after checking the folder structure and commands, started the server with my own MongoDB URI, confirmed `GET /api/health` returns `{"status":"ok"}`, and confirmed the Vite client runs.
+- **Outcome:** A working base where `app.js` and `server.js` are separate, which later made Supertest testing possible.
+
+**2. API tests (Jest + Supertest)**
+- **What I asked Code0:** Add API tests for services, incidents and deployments, using an isolated database so my dev database is never touched. It also had to test that a title-only `PUT` does not clear `resolvedAt`, and report a real bug instead of editing the test.
+- **What I verified myself:** Ran `npm --prefix server test` myself, read the incident status tests, and checked that tests use `mongodb-memory-server` and not my real database.
+- **Outcome:** 22 passing tests. The `resolvedAt` edge case passed, so no bug was found there.
+
+**3. DELETE deployment endpoint**
+- **What I asked Code0:** Add `DELETE /api/deployments/:id` following the existing delete pattern (ID validation, 404 when missing), with tests, including that a service can be deleted after its last deployment is removed.
+- **What I verified myself:** Reviewed each file diff before allowing it (route, controller, tests), checked the 404 and response format matched the other controllers, and re-ran the full suite myself.
+- **Outcome:** 26 passing tests. Previously a service with deployments could never be deleted.
+
+**4. Delete action on the Deployments page**
+- **What I asked Code0:** Add a confirmed Delete button using the same pattern as Services and Incidents, with server error display and going back one page when the last row of a page is deleted. Frontend only.
+- **What I verified myself:** Checked that only the two planned frontend files changed, ran the client build, and manually created and deleted a test deployment, then checked the Dashboard.
+- **Outcome:** Deployments can now be deleted from the UI, consistent with the other pages.
+
+### Other tools
+- **Antigravity:** Mongoose models with validation, REST controllers with the central error handler, and the React pages. I tested these manually in the browser (validation errors, duplicate service 409, status changes and filters, dashboard counts) and checked API error cases.
+- **Cursor:** README drafting and a secret-leak audit of tracked files and git history (result: no credentials committed).
+
+### What I changed or caught
+- Fixed a seeded deployment whose status did not match its notes.
+- Fixed README screenshot paths that did not render on GitHub (folder case mismatch and spaces in file names).
 
 ---
 
