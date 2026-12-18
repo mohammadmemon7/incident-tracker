@@ -45,3 +45,7 @@ export function deleteIncident(id) {
     method: "DELETE",
   });
 }
+
+export function getIncidentStats() {
+  return apiRequest("/api/incidents/stats");
+}

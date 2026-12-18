@@ -12,9 +12,15 @@ const BADGE_CLASSES = {
   medium: "badge badge-blue",
   high: "badge badge-orange",
   critical: "badge badge-red",
+  // Deployment statuses
+  pending: "badge badge-blue",
+  success: "badge badge-green",
+  failed: "badge badge-red",
+  rolled_back: "badge badge-amber",
 };
 
 export default function StatusBadge({ value }) {
   const className = BADGE_CLASSES[value] || "badge badge-gray";
-  return <span className={className}>{value}</span>;
+  const label = String(value || "").replace(/_/g, " ");
+  return <span className={className}>{label}</span>;
 }

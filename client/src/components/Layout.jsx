@@ -8,6 +8,15 @@ export default function Layout() {
           <div className="brand">Incident Tracker</div>
           <nav className="nav-links" aria-label="Main navigation">
             <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              Dashboard
+            </NavLink>
+            <NavLink
               to="/incidents"
               className={({ isActive }) =>
                 isActive ? "nav-link active" : "nav-link"
@@ -22,6 +31,14 @@ export default function Layout() {
               }
             >
               Services
+            </NavLink>
+            <NavLink
+              to="/deployments"
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              Deployments
             </NavLink>
           </nav>
         </div>
