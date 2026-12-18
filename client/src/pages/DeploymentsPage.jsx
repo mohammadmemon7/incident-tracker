@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { createDeployment, listDeployments } from "../api/deploymentsApi";
+import {
+  createDeployment,
+  deleteDeployment,
+  listDeployments,
+} from "../api/deploymentsApi";
 import { listServices } from "../api/servicesApi";
 import ErrorMessage from "../components/ErrorMessage";
 import Pagination from "../components/Pagination";
@@ -23,6 +27,8 @@ export default function DeploymentsPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
 
   const {
     data: servicesData,
@@ -96,6 +102,28 @@ export default function DeploymentsPage() {
       setFormError(err.message || "Failed to create deployment.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(deployment) {
+    if (!window.confirm(`Delete deployment "${deployment.version}"?`)) {
+      return;
+    }
+
+    setActionError("");
+    setDeletingId(deployment._id);
+
+    try {
+      await deleteDeployment(deployment._id);
+      if (deployments.length === 1 && page > 1) {
+        setPage((currentPage) => currentPage - 1);
+      } else {
+        refetch();
+      }
+    } catch (err) {
+      setActionError(err.message || "Failed to delete deployment.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -266,6 +294,11 @@ export default function DeploymentsPage() {
           </div>
         </div>
 
+        <ErrorMessage
+          message={actionError}
+          onDismiss={() => setActionError("")}
+        />
+
         {loading && <Spinner label="Loading deployments..." />}
         {!loading && error && <ErrorMessage message={error} onRetry={refetch} />}
         {!loading && !error && deployments.length === 0 && (
@@ -289,6 +322,7 @@ export default function DeploymentsPage() {
                     <th>Deployed By</th>
                     <th>Notes</th>
                     <th>Created</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -308,6 +342,18 @@ export default function DeploymentsPage() {
                       <td className="cell-muted">{dep.notes || "—"}</td>
                       <td className="small-text">
                         {new Date(dep.createdAt).toLocaleString()}
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger"
+                            disabled={deletingId === dep._id}
+                            onClick={() => handleDelete(dep)}
+                          >
+                            {deletingId === dep._id ? "Deleting..." : "Delete"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

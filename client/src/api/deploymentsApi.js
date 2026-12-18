@@ -17,3 +17,9 @@ export function createDeployment(data) {
     body: data,
   });
 }
+
+export function deleteDeployment(id) {
+  return apiRequest(`/api/deployments/${id}`, {
+    method: "DELETE",
+  });
+}
